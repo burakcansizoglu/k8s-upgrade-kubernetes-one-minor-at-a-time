@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.qcow2
+*.img
+*-seed.iso
+lab_ed25519*
+inventory.json
+known_hosts

@@ -1,0 +1,17 @@
+---
+- name: Bootstrap only the three disposable upgrade-lab guests
+  hosts: lab
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Configure containerd and pin the initial Kubernetes minor
+      ansible.builtin.raw: |
+        set -- {{ node_ip | quote }} {{ kubernetes_version | default('1.35.12') | quote }}
+        {{ lookup('ansible.builtin.file', playbook_dir + '/../bootstrap.sh') }}
+      args:
+        executable: /bin/bash
+      register: bootstrap_result
+      changed_when: "'BOOTSTRAP_COMPLETE' in bootstrap_result.stdout"
+    - name: Show the real installed runtime and Kubernetes versions
+      ansible.builtin.debug:
+        var: bootstrap_result.stdout_lines

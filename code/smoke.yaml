@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: upgrade-smoke
+  labels:
+    app.kubernetes.io/part-of: nextrazen-upgrade-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: upgrade-smoke
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: upgrade-web}
+  template:
+    metadata:
+      labels: {app: upgrade-web}
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchLabels: {app: upgrade-web}
+              topologyKey: kubernetes.io/hostname
+      containers:
+      - name: nginx
+        image: nginx:1.28.0-alpine
+        ports: [{containerPort: 80}]
+        resources:
+          requests: {cpu: 50m, memory: 32Mi}
+          limits: {cpu: 250m, memory: 96Mi}
+        readinessProbe:
+          httpGet: {path: /, port: 80}
+          initialDelaySeconds: 2
+          periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: upgrade-smoke
+spec:
+  selector: {app: upgrade-web}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web
+  namespace: upgrade-smoke
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: upgrade-web}
