@@ -2,6 +2,8 @@
 
 A disposable three-VM kubeadm lab. The tested path is 1.35.12 → 1.36.8 → 1.37.4 with disruption-budget, etcd snapshot, normal-admin, DNS and application gates.
 
+[Nextrazen walkthrough · How we planned the Kubernetes upgrade and tracked application availability](https://www.nextrazen.com/blog/kubernetes-upgrades-stay-supported-and-protect-application-availability)
+
 ## Architecture and operating flow
 
 ![Lab architecture and verification boundaries](drawings/architecture-animated.webp)
